@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useRecipesStore } from '../../stores/recipes'
-import AddRecipeForm from './components/AddRecipeForm.vue'
-import RecipesList from './components/RecipeList.vue'
-import RecipeModal from './components/RecipeModal.vue'
+import { useShoppingListStore } from '../../stores/shoppingList'
+import AddItemForm from './components/AddItemForm.vue'
+import ShoppingList from './components/ShoppingList.vue'
+import ItemModal from './components/ItemModal.vue'
 import { storeToRefs } from 'pinia'
 
-const store = useRecipesStore()
-const { selectedRecipe, recipesCount, error } = storeToRefs(store)
-const { loadRecipes, clearError } = store
+const store = useShoppingListStore()
+const { selectedItem, itemsCount, error } = storeToRefs(store)
+const { loadItems, clearError } = store
 onMounted(() => {
-  loadRecipes()
+  loadItems()
 })
 </script>
 
 <template>
   <div class="app">
     <header class="header">
-      <h1>📖 Книга рецептов (всего рецептов {{ recipesCount }})</h1>
+      <h1>🛒 Список покупок (всего товаров {{ itemsCount }})</h1>
       <div v-if="error" class="error-message">
         {{ error }}
         <button class="close-error" @click="clearError">×</button>
@@ -25,11 +25,11 @@ onMounted(() => {
     </header>
 
     <main class="main">
-      <AddRecipeForm />
-      <RecipesList />
+      <AddItemForm />
+      <ShoppingList />
     </main>
 
-    <RecipeModal v-if="selectedRecipe" :recipe="selectedRecipe" />
+    <ItemModal v-if="selectedItem" :item="selectedItem" />
   </div>
 </template>
 

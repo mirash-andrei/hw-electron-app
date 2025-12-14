@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { useRecipesStore } from '../../../stores/recipes'
-import type { Recipe } from '../../../types/recipe'
+import { useShoppingListStore } from '../../../stores/shoppingList'
+import type { ShoppingItem } from '../../../types/recipe'
 
 interface Props {
-  recipe: Recipe
+  item: ShoppingItem
 }
 
 defineProps<Props>()
 
-const store = useRecipesStore()
+const store = useShoppingListStore()
 
 const handleClose = (): void => {
-  store.clearSelectedRecipe()
+  store.clearSelectedItem()
 }
 </script>
 
@@ -19,20 +19,24 @@ const handleClose = (): void => {
   <div class="modal" @click="handleClose">
     <div class="modal-content" @click.stop>
       <div class="modal-header">
-        <div class="recipe-header">
-          <div class="recipe-meta">
-            <span class="recipe-category">{{ recipe.category }}</span>
+        <div class="item-header">
+          <div class="item-meta">
+            <span class="item-category">{{ item.category }}</span>
           </div>
-          <div v-if="recipe.image" class="recipe-image">
-            <img :src="recipe.image" :alt="recipe.name" class="image" />
-          </div>
-          <h2 class="recipe-title">{{ recipe.name }}</h2>
+          <h2 class="item-title">{{ item.name }}</h2>
         </div>
         <button class="close-btn" @click="handleClose">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="recipe-content">
-          <pre>{{ recipe.content }}</pre>
+        <div class="item-content">
+          <div class="item-detail">
+            <strong>Количество:</strong>
+            <span>{{ item.quantity }}</span>
+          </div>
+          <div v-if="item.notes" class="item-detail">
+            <strong>Примечания:</strong>
+            <p>{{ item.notes }}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -57,7 +61,7 @@ const handleClose = (): void => {
   background: white;
   padding: 0;
   border-radius: 12px;
-  max-width: 700px;
+  max-width: 500px;
   width: 90%;
   max-height: 80vh;
   overflow-y: auto;
@@ -73,33 +77,18 @@ const handleClose = (): void => {
   background: #f8f9fa;
 }
 
-.recipe-header {
+.item-header {
   flex: 1;
   margin-right: 15px;
 }
-.recipe-image {
-  flex-shrink: 0;
-}
 
-.image {
-  width: 250px;
-  height: auto;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 2px solid #e9ecef;
-}
-.image-name {
-  margin: 5px 0 0 0;
-  font-size: 12px;
-  color: #6c757d;
-}
-.recipe-meta {
+.item-meta {
   margin-bottom: 8px;
 }
 
-.recipe-category {
+.item-category {
   display: inline-block;
-  background: #007acc;
+  background: #28a745;
   color: white;
   padding: 6px 12px;
   border-radius: 16px;
@@ -109,7 +98,7 @@ const handleClose = (): void => {
   letter-spacing: 0.5px;
 }
 
-.recipe-title {
+.item-title {
   margin: 0;
   color: #2c3e50;
   font-size: 24px;
@@ -144,18 +133,34 @@ const handleClose = (): void => {
   overflow-y: auto;
 }
 
-.recipe-content {
+.item-content {
   background: #f8f9fa;
   border-radius: 8px;
   padding: 20px;
 }
 
-.recipe-content pre {
-  margin: 0;
-  white-space: pre-wrap;
-  font-family: inherit;
-  line-height: 1.6;
+.item-detail {
+  margin-bottom: 15px;
+}
+
+.item-detail strong {
+  display: block;
   color: #495057;
+  margin-bottom: 5px;
   font-size: 14px;
 }
+
+.item-detail span {
+  color: #2c3e50;
+  font-size: 16px;
+}
+
+.item-detail p {
+  margin: 5px 0 0 0;
+  color: #2c3e50;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
 </style>
+

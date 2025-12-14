@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { useRecipesStore } from '../../../stores/recipes'
+import { useShoppingListStore } from '../../../stores/shoppingList'
 import { storeToRefs } from 'pinia'
-import { Recipe } from 'src/types/recipe'
+import { ShoppingItem } from 'src/types/recipe'
 import { ref, computed } from 'vue'
 
-const store = useRecipesStore()
-const { recipes, loading } = storeToRefs(store)
+const store = useShoppingListStore()
+const { items, loading } = storeToRefs(store)
 
 const searchQuery = ref('')
 const selectedCategory = ref('')
@@ -13,25 +13,25 @@ const sortField = ref<'name' | 'category'>('name')
 const sortDirection = ref<'asc' | 'desc'>('asc')
 
 const categories = computed(() => {
-  const uniqueCategories = [...new Set(recipes.value.map((recipe) => recipe.category))]
+  const uniqueCategories = [...new Set(items.value.map((item) => item.category))]
   return uniqueCategories.sort()
 })
 
-const filteredRecipes = computed(() => {
-  let filtered = recipes.value
+const filteredItems = computed(() => {
+  let filtered = items.value
 
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
-    filtered = filtered.filter((recipe) => recipe.name.toLowerCase().includes(query))
+    filtered = filtered.filter((item) => item.name.toLowerCase().includes(query))
   }
 
   if (selectedCategory.value) {
-    filtered = filtered.filter((recipe) => recipe.category === selectedCategory.value)
+    filtered = filtered.filter((item) => item.category === selectedCategory.value)
   }
 
   filtered = [...filtered].sort((a, b) => {
-    const getSortValue = (recipe: Recipe, field: 'name' | 'category'): string => {
-      const value = recipe[field]
+    const getSortValue = (item: ShoppingItem, field: 'name' | 'category'): string => {
+      const value = item[field]
       return value ? value.toLowerCase() : ''
     }
 
@@ -64,41 +64,44 @@ const clearFilters = (): void => {
   sortDirection.value = 'asc'
 }
 
-const downloadRecipe = (recipe: Recipe): void => {
+const downloadItem = (item: ShoppingItem): void => {
   try {
-    const recipeText = formatRecipeAsText(recipe)
+    const itemText = formatItemAsText(item)
 
-    const blob = new Blob([recipeText], { type: 'text/plain;charset=utf-8' })
+    const blob = new Blob([itemText], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
 
     const link = document.createElement('a')
     link.href = url
-    link.download = `${recipe.name.replace(/[^a-zа-яё0-9]/gi, '_')}.txt`
+    link.download = `${item.name.replace(/[^a-zа-яё0-9]/gi, '_')}.txt`
     document.body.appendChild(link)
     link.click()
 
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
 
-    console.log(`Рецепт "${recipe.name}" успешно скачан`)
+    console.log(`Товар "${item.name}" успешно скачан`)
   } catch (error) {
-    console.error('Ошибка при скачивании рецепта:', error)
-    alert('Произошла ошибка при скачивании рецепта')
+    console.error('Ошибка при скачивании товара:', error)
+    alert('Произошла ошибка при скачивании товара')
   }
 }
 
-const formatRecipeAsText = (recipe: Recipe): string => {
-  let text = `${recipe.name}\n`
-  text += `Категория: ${recipe.category}\n`
-  text += `Описание: ${recipe.content}\n`
+const formatItemAsText = (item: ShoppingItem): string => {
+  let text = `${item.name}\n`
+  text += `Категория: ${item.category}\n`
+  text += `Количество: ${item.quantity}\n`
+  if (item.notes) {
+    text += `Примечания: ${item.notes}\n`
+  }
   return text
 }
 </script>
 
 <template>
-  <section class="recipes-list">
+  <section class="shopping-list">
     <div class="list-header">
-      <h2>Мои рецепты ({{ filteredRecipes.length }})</h2>
+      <h2>Мой список покупок ({{ filteredItems.length }})</h2>
       <div class="filters-panel">
         <div class="search-box">
           <input
@@ -127,19 +130,19 @@ const formatRecipeAsText = (recipe: Recipe): string => {
       Загрузка...
     </div>
 
-    <div v-else-if="recipes.length === 0" class="empty">Пока нет сохраненных рецептов</div>
+    <div v-else-if="items.length === 0" class="empty">Пока нет товаров в списке</div>
 
-    <div v-else-if="filteredRecipes.length === 0" class="empty">Рецепты не найдены</div>
+    <div v-else-if="filteredItems.length === 0" class="empty">Товары не найдены</div>
 
     <div v-else class="table-container">
-      <table class="recipes-table">
+      <table class="items-table">
         <thead>
           <tr>
             <th
               :class="{ sortable: true, sorted: sortField === 'name' }"
               @click="toggleSort('name')"
             >
-              Название рецепта
+              Название товара
               <span class="sort-indicator">
                 {{ sortField === 'name' ? (sortDirection === 'asc' ? '↑' : '↓') : '' }}
               </span>
@@ -153,29 +156,31 @@ const formatRecipeAsText = (recipe: Recipe): string => {
                 {{ sortField === 'category' ? (sortDirection === 'asc' ? '↑' : '↓') : '' }}
               </span>
             </th>
+            <th>Количество</th>
             <th>Действия</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="recipe in filteredRecipes" :key="recipe.name" class="recipe-row">
-            <td class="recipe-name">
-              <strong>{{ recipe.name }}</strong>
+          <tr v-for="item in filteredItems" :key="item.name" class="item-row">
+            <td class="item-name">
+              <strong>{{ item.name }}</strong>
             </td>
-            <td class="recipe-category">
-              <span class="category-badge">{{ recipe.category }}</span>
+            <td class="item-category">
+              <span class="category-badge">{{ item.category }}</span>
             </td>
-            <td class="recipe-actions">
-              <button class="btn btn-sm btn-outline" @click="store.viewRecipe(recipe.name)">
+            <td class="item-quantity">{{ item.quantity }}</td>
+            <td class="item-actions">
+              <button class="btn btn-sm btn-outline" @click="store.viewItem(item.name)">
                 Просмотреть
               </button>
               <button
                 class="btn btn-sm btn-success"
-                title="Скачать рецепт в TXT"
-                @click="downloadRecipe(recipe)"
+                title="Скачать товар в TXT"
+                @click="downloadItem(item)"
               >
                 Скачать
               </button>
-              <button class="btn btn-sm btn-danger" @click="store.deleteRecipe(recipe.name)">
+              <button class="btn btn-sm btn-danger" @click="store.deleteItem(item.name)">
                 Удалить
               </button>
             </td>
@@ -187,7 +192,7 @@ const formatRecipeAsText = (recipe: Recipe): string => {
 </template>
 
 <style scoped>
-.recipes-list {
+.shopping-list {
   background: #f8f9fa;
   padding: 25px;
   border-radius: 12px;
@@ -252,6 +257,16 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   font-size: 12px;
 }
 
+.btn-success {
+  background: #28a745;
+  color: white;
+  border-color: #28a745;
+}
+
+.btn-success:hover {
+  background: #218838;
+}
+
 .btn-danger {
   background: #dc3545;
   color: white;
@@ -269,12 +284,12 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.recipes-table {
+.items-table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.recipes-table th {
+.items-table th {
   background: #f8f9fa;
   padding: 12px 16px;
   text-align: left;
@@ -285,13 +300,13 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   user-select: none;
 }
 
-.recipes-table th.sortable:hover {
+.items-table th.sortable:hover {
   background: #e9ecef;
   color: #495057;
 }
 
-.recipes-table th.sorted {
-  background: #007acc;
+.items-table th.sorted {
+  background: #28a745;
   color: white;
 }
 
@@ -300,22 +315,26 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   font-weight: bold;
 }
 
-.recipes-table td {
+.items-table td {
   padding: 12px 16px;
   border-bottom: 1px solid #dee2e6;
 }
 
-.recipe-row:hover {
+.item-row:hover {
   background: #f8f9fa;
 }
 
-.recipe-name {
+.item-name {
   color: black;
   font-weight: 500;
 }
 
+.item-category {
+  color: #6c757d;
+}
+
 .category-badge {
-  background: #007acc;
+  background: #28a745;
   color: white;
   padding: 4px 8px;
   border-radius: 12px;
@@ -323,7 +342,12 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   font-weight: 500;
 }
 
-.recipe-actions {
+.item-quantity {
+  color: #495057;
+  font-weight: 500;
+}
+
+.item-actions {
   display: flex;
   gap: 8px;
 }
@@ -340,7 +364,7 @@ const formatRecipeAsText = (recipe: Recipe): string => {
   width: 24px;
   height: 24px;
   border: 2px solid #e9ecef;
-  border-top: 2px solid #007acc;
+  border-top: 2px solid #28a745;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 10px;
@@ -369,8 +393,9 @@ const formatRecipeAsText = (recipe: Recipe): string => {
     min-width: 150px;
   }
 
-  .recipe-actions {
+  .item-actions {
     flex-direction: column;
   }
 }
 </style>
+

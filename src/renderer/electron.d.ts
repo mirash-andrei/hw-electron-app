@@ -1,28 +1,26 @@
-import type { Recipe } from '../../src/types/recipe'
+import type { ShoppingItem } from '../../src/types/recipe'
 
 interface ElectronAPI {
-  saveRecipe: (data: {
+  saveItem: (data: {
     category: string
     name: string
-    content: string
-    image?: string
-    imageName?: string
+    quantity: string
+    notes?: string
   }) => Promise<{ success: boolean; error?: string }>
-  getRecipes: () => Promise<Recipe[]>
-  getRecipeContent: (recipeName: string) => Promise<{
+  getItems: () => Promise<ShoppingItem[]>
+  getItemDetails: (itemName: string) => Promise<{
     success: boolean
-    content?: string
+    quantity?: string
     category?: string
-    image?: string
-    imageName?: string
+    notes?: string
     error?: string
   }>
-  deleteRecipe: (recipeName: string) => Promise<{ success: boolean; error?: string }>
+  deleteItem: (itemName: string) => Promise<{ success: boolean; error?: string }>
 }
 
 declare global {
   interface Window {
-    recipes: ElectronAPI
+    shoppingList: ElectronAPI
   }
 }
 

@@ -1,9 +1,8 @@
-export interface Recipe {
+export interface ShoppingItem {
   category: string
   name: string
-  content: string
-  image?: string
-  imageName?: string
+  quantity: string
+  notes?: string
 }
 
-export type RecipeName = string
+export type ItemName = string

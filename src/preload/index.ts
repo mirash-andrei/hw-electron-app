@@ -1,24 +1,22 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
-const recipes = {
-  saveRecipe: (data: {
+const shoppingList = {
+  saveItem: (data: {
     category: string
     name: string
-    content: string
-    image?: string
-    imageName?: string
-  }) => ipcRenderer.invoke('save-recipe', data),
-  getRecipes: () => ipcRenderer.invoke('get-recipes'),
-  getRecipeContent: (recipeName: string) =>
-    ipcRenderer.invoke('get-recipe-content', recipeName) as Promise<{
+    quantity: string
+    notes?: string
+  }) => ipcRenderer.invoke('save-item', data),
+  getItems: () => ipcRenderer.invoke('get-items'),
+  getItemDetails: (itemName: string) =>
+    ipcRenderer.invoke('get-item-details', itemName) as Promise<{
       success: boolean
-      content?: string
+      quantity?: string
       category?: string
-      image?: string
-      imageName?: string
+      notes?: string
       error?: string
     }>,
-  deleteRecipe: (recipeName: string) => ipcRenderer.invoke('delete-recipe', recipeName)
+  deleteItem: (itemName: string) => ipcRenderer.invoke('delete-item', itemName)
 }
 
-contextBridge.exposeInMainWorld('recipes', recipes)
+contextBridge.exposeInMainWorld('shoppingList', shoppingList)
